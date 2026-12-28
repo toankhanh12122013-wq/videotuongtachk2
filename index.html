@@ -65,7 +65,7 @@ button.act[aria-pressed="true"]{background:var(--accent);color:#fff;border-color
 <h2 id="lessonTitle" style="margin-top:0"></h2><p class="sub" id="lessonSub"></p>
 <div id="objective" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;margin-bottom:10px"></div>
 <p class="sub" id="checkpoints"></p>
-<video id="vid" controls playsinline preload="metadata" poster="assets/poster-01.jpg" src="assets/video-01.mp4"></video>
+<video id="vid" controls playsinline preload="metadata" poster="poster-01.jpg" src="video-01.mp4"></video>
 <p class="note" id="vidError" style="display:none;color:#b91c1c;font-weight:600"></p>
 <div class="row"><span class="note" id="score"></span></div>
 <div class="qbox" id="qbox"><h3 id="qtext"></h3><div id="opts"></div>
@@ -108,8 +108,8 @@ function select(id,scroll){
  $("lessonSub").textContent=cur.sub;
  $("objective").innerHTML='<b>Yêu cầu cần đạt:</b> '+OBJECTIVES[cur.id];
  $("checkpoints").textContent='Điểm dừng: '+cur.pauseAt.map((p,i)=>'Câu '+(i+1)+' tại '+fmt(p)).join(' · ')+'';
- const v=$("vid"); $("vidError").style.display="none"; v.poster=`assets/poster-${String(cur.id).padStart(2,"0")}.jpg`;
- v.src=`assets/video-${String(cur.id).padStart(2,"0")}.mp4`; v.load();
+ const v=$("vid"); $("vidError").style.display="none"; v.poster=`poster-${String(cur.id).padStart(2,"0")}.jpg`;
+ v.src=`video-${String(cur.id).padStart(2,"0")}.mp4`; v.load();
  $("qbox").classList.remove("on"); updateScore(); renderPicker(); wsFilter="Tất cả"; renderWorksheet();
  if(scroll) $("playerBox").scrollIntoView({behavior:"smooth"});
 }
@@ -118,15 +118,16 @@ function updateScore(){
  $("score").textContent=`Bài này đã trả lời đúng ${done}/4 câu.`;
 }
 function setQuality(q){
- quality=q; $("q720").setAttribute("aria-pressed",q==="720p");
- $("q480").setAttribute("aria-pressed",q==="480p");
+ quality=q; const b720=$("q720"), b480=$("q480");
+ if(b720)b720.setAttribute("aria-pressed",q==="720p");
+ if(b480)b480.setAttribute("aria-pressed",q==="480p");
  const v=$("vid"), t=v.currentTime, playing=!v.paused;
- v.src=`assets/video-${String(cur.id).padStart(2,"0")}.mp4`; v.currentTime=t;
+ v.src=`video-${String(cur.id).padStart(2,"0")}.mp4`; v.currentTime=t;
  if(playing) v.play();
 }
-$("q720").onclick=()=>setQuality("720p");
-$("q480").onclick=()=>setQuality("480p");
-$("vid").addEventListener("error",()=>{const e=$("vidError");e.textContent="Video chưa tải được. Kiểm tra mạng rồi tải lại trang (Ctrl+F5); nếu vẫn đen, cần tải lại đủ thư mục assets lên web.";e.style.display="block";});
+if($("q720"))$("q720").onclick=()=>setQuality("720p");
+if($("q480"))$("q480").onclick=()=>setQuality("480p");
+$("vid").addEventListener("error",()=>{const e=$("vidError");e.textContent="Video chưa tải được. Kiểm tra mạng rồi tải lại trang (Ctrl+F5); nếu vẫn đen, kiểm tra file video-01.mp4 … video-13.mp4 đã nằm cùng cấp với index.html trên GitHub chưa.";e.style.display="block";});
 $("vid").addEventListener("canplay",()=>{$("vidError").style.display="none";});
 $("vid").addEventListener("timeupdate",()=>{
  const v=$("vid");
